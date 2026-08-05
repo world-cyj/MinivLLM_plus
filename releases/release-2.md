@@ -1,6 +1,6 @@
-# Summary — Commit ID Range: [`798b455`](https://github.com/KevinWu8192/MyMinivLLM/commit/798b4552a1401f1eebbfff865816a95169aada5f)
+# Summary — Commit ID Range: [`798b455`](https://github.com/caoyujia/MyMinivLLM/commit/798b4552a1401f1eebbfff865816a95169aada5f)
 
-**Tag:** [`release-2`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-2)
+**Tag:** [`release-2`](https://github.com/caoyujia/MinivLLM_plus/tree/release-2)
 
 This release prevents requests from exceeding KV Cache or context capacity and fixes the Decode boundary that decides when a new KV block is required.
 
@@ -16,10 +16,10 @@ This release prevents requests from exceeding KV Cache or context capacity and f
 
 **Bugs**
 
-* The engine accepted a `max_model_length` larger than its physical KV Cache capacity. ([Original scheduler initialization](https://github.com/KevinWu8192/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/scheduler.py#L6-L15))
-* A request could set a context limit above the engine limit. ([Original request admission](https://github.com/KevinWu8192/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/scheduler.py#L18-L23))
-* A prompt that already filled the entire context could enter the queue despite having no room for a completion token. ([Original request admission](https://github.com/KevinWu8192/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/scheduler.py#L18-L23))
-* Oversized requests could remain unschedulable instead of failing early with a useful error. ([Original Prefill scheduling](https://github.com/KevinWu8192/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/scheduler.py#L25-L41))
+* The engine accepted a `max_model_length` larger than its physical KV Cache capacity. ([Original scheduler initialization](https://github.com/caoyujia/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/scheduler.py#L6-L15))
+* A request could set a context limit above the engine limit. ([Original request admission](https://github.com/caoyujia/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/scheduler.py#L18-L23))
+* A prompt that already filled the entire context could enter the queue despite having no room for a completion token. ([Original request admission](https://github.com/caoyujia/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/scheduler.py#L18-L23))
+* Oversized requests could remain unschedulable instead of failing early with a useful error. ([Original Prefill scheduling](https://github.com/caoyujia/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/scheduler.py#L25-L41))
 
 **Example**
 
@@ -27,16 +27,16 @@ If the engine has 8 KV Blocks with `block_size = 16`, it can store at most 128 T
 
 **Fixes**
 
-* Pass the engine's `max_model_length` into the scheduler. ([Engine wiring](https://github.com/KevinWu8192/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/llm_engine.py#L47-L56))
-* At engine construction, convert Block capacity to Tokens (`max_cached_blocks * block_size`) and reject an engine context limit that cannot physically fit. ([Capacity validation](https://github.com/KevinWu8192/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/scheduler.py#L6-L26))
-* At request admission, resolve the effective limit once: inherit the engine value when unset, accept a smaller positive request limit, and reject a non-positive or larger value before the request enters `waiting`. ([Request validation](https://github.com/KevinWu8192/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/scheduler.py#L34-L58))
-* Enforce `num_prompt_tokens < request_max_length`, store the resolved limit on the Sequence, and check total Tokens after every sampled Token so generation finishes and releases its Blocks exactly at the boundary. ([Prompt validation](https://github.com/KevinWu8192/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/scheduler.py#L48-L58), [stop condition](https://github.com/KevinWu8192/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/scheduler.py#L113-L126))
+* Pass the engine's `max_model_length` into the scheduler. ([Engine wiring](https://github.com/caoyujia/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/llm_engine.py#L47-L56))
+* At engine construction, convert Block capacity to Tokens (`max_cached_blocks * block_size`) and reject an engine context limit that cannot physically fit. ([Capacity validation](https://github.com/caoyujia/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/scheduler.py#L6-L26))
+* At request admission, resolve the effective limit once: inherit the engine value when unset, accept a smaller positive request limit, and reject a non-positive or larger value before the request enters `waiting`. ([Request validation](https://github.com/caoyujia/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/scheduler.py#L34-L58))
+* Enforce `num_prompt_tokens < request_max_length`, store the resolved limit on the Sequence, and check total Tokens after every sampled Token so generation finishes and releases its Blocks exactly at the boundary. ([Prompt validation](https://github.com/caoyujia/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/scheduler.py#L48-L58), [stop condition](https://github.com/caoyujia/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/scheduler.py#L113-L126))
 
 ### 2. Decode Block-Boundary Allocation
 
 **Bug**
 
-`postprocess()` appends the newly sampled token before `can_append()` runs. The old check looked for `num_tokens % block_size == 0`, so it tested the end of a block rather than the first token of the next block. This could allow Decode to proceed without allocating required KV Cache space. ([Original check](https://github.com/KevinWu8192/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/block_manager.py#L157-L161))
+`postprocess()` appends the newly sampled token before `can_append()` runs. The old check looked for `num_tokens % block_size == 0`, so it tested the end of a block rather than the first token of the next block. This could allow Decode to proceed without allocating required KV Cache space. ([Original check](https://github.com/caoyujia/MyMinivLLM/blob/acdac942b3e918855125da7e03d63cba3feb8fc9/src/myvllm/engine/block_manager.py#L157-L161))
 
 **Example**
 
@@ -44,8 +44,8 @@ With `block_size = 4`, a Sequence currently has four Tokens in Block 0. `postpro
 
 **Fix**
 
-Make `can_append()` follow the same post-append state convention as `append()`: require a free Block exactly when `num_tokens % block_size == 1`; otherwise the Token remains inside the already allocated final Block. This aligns admission with the later Block Table update. ([Boundary fix](https://github.com/KevinWu8192/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/block_manager.py#L153-L163))
+Make `can_append()` follow the same post-append state convention as `append()`: require a free Block exactly when `num_tokens % block_size == 1`; otherwise the Token remains inside the already allocated final Block. This aligns admission with the later Block Table update. ([Boundary fix](https://github.com/caoyujia/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/src/myvllm/engine/block_manager.py#L153-L163))
 
 ## Validation
 
-Scheduler tests cover inherited and request-level context limits, invalid limits, prompts with no generation room, KV Cache capacity overflow, and stopping at the exact context boundary. ([Tests](https://github.com/KevinWu8192/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/tests/test_scheduler.py#L190-L250))
+Scheduler tests cover inherited and request-level context limits, invalid limits, prompts with no generation room, KV Cache capacity overflow, and stopping at the exact context boundary. ([Tests](https://github.com/caoyujia/MyMinivLLM/blob/798b4552a1401f1eebbfff865816a95169aada5f/tests/test_scheduler.py#L190-L250))

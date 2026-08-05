@@ -1,128 +1,122 @@
-<p align="center">
-  <img src="./assets/minivllm.png" alt="图片描述" width="50%" height="50%">
-</p>
 
-<p align="center">
-| <a href="./README.md"><b>English</b></a> 
-| <a href="./README_zh.md"><b>简体中文</b></a> |
-</p>
+## miniVLLM
 
-# MinivLLM-Fixed
+首先，感谢原作者提供了一个最小版本的 vLLM 实现，让学习 vLLM 变得更加容易。不过，原 MiniVLLM 项目并不完善，其中存在不少 Bug，无法可靠地跑通端到端的张量并行（TP）推理流程，推理调度和 KV Cache 管理也有许多逻辑漏洞。
 
-First, many thanks to the original author for providing a minimal vLLM implementation that makes vLLM much easier to learn. However, the original MiniVLLM project is not yet complete: it contains a number of bugs and cannot reliably run an end-to-end tensor-parallel (TP) inference pipeline with correct scheduling and KV cache management.
+本项目提供了一个可以完整运行的 MiniVLLM 推理框架，在AI协助下修复了原项目中的各种 Bug，并在此基础上持续增加新特性。Bug 修复和新特性会以 Release 的形式发布，每个 Release 都会标注对应的 Commit ID 区间。用claude整理清楚了release，一步一步地修复 Bug、学习新特性的过程中，也帮助我理解了 vLLM 的实现原理。
 
-This repository provides a fully runnable MiniVLLM inference framework. It fixes the bugs in the original project and adds new features on top of it. Bug fixes and new features are published as releases, each with a corresponding commit ID range, so learners can follow the releases step by step to fix the bugs, understand each new feature, or build their own features.
+> **推理测试起点：** [Release 8](https://github.com/caoyujia/MinivLLM_plus/tree/release-8) 是本项目第一个可以完整端到端运行（fully end-to-end runnable）的 Release。进行推理或 Benchmark 测试时，请从 Release 8 或更新版本开始；此前版本是渐进式学习节点，不保证能够跑通完整推理流程。
 
-> **Inference starting point:** [Release 8](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-8) is the first fully end-to-end runnable release. Start with Release 8 or a newer version when running inference or benchmarks; earlier releases are incremental learning checkpoints and may not run the complete inference pipeline.
+<!-- ... existing code ... -->
+## 最近发布
 
-## Recent Releases
+<div style="overflow-x: auto; white-space: nowrap;">
 
-| Release | Commit range | Tag | Highlights | Documentation |
+| Release | Commit 区间 | Tag | 主要内容 | AI总结文档 |
 |---|---|---|---|---|
-| Release 1 | `23d95ae–acdac94` | [`release-1`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-1) | Cross-request Prefix Cache block reuse and prefix-aware KV Cache allocation | [English](releases/release-1.md) · [简体中文](releases/release-1_zh.md) |
-| Release 2 | `798b455` | [`release-2`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-2) | Context limits, KV Cache capacity, and Decode block-boundary allocation | [English](releases/release-2.md) · [简体中文](releases/release-2_zh.md) |
-| Release 3 | `686b547` | [`release-3`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-3) | Prefix Cache-aware Prefill Attention over the complete KV context | [English](releases/release-3.md) · [简体中文](releases/release-3_zh.md) |
-| Release 4 | `4d1760d` | [`release-4`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-4) | Qwen3 tensor-parallel checkpoint loading and strict validation | [English](releases/release-4.md) · [简体中文](releases/release-4_zh.md) |
-| Release 5 | `ee950af` | [`release-5`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-5) | Multi-GPU coordination, scheduling fairness, numerical stability, and CUDA Graph correctness | [English](releases/release-5.md) · [简体中文](releases/release-5_zh.md) |
-| Release 6 | `dcff99f–f71bd44` | [`release-6`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-6) | Split-KV GQA Decode Kernel with tiled MMA, stable reduction, and ~75× kernel-level speedup | [English](releases/release-6.md) · [简体中文](releases/release-6_zh.md) |
-| Release 7 | `7d1b0f1–5608dc3` | [`release-7`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-7) | Qwen3-32B integration, large-scale Attention, and single-download TP startup | [English](releases/release-7.md) · [简体中文](releases/release-7_zh.md) |
-| **Release 8** | `1e73f71–10f61d4` | **[`release-8`](https://github.com/KevinWu8192/MinivLLM-Fixed/tree/release-8)** | **First fully end-to-end runnable release; recommended starting point for inference tests.** Includes Qwen3-32B stress benchmarks plus BF16, KV Cache, TP cleanup, and CUDA Graph fixes. | [English](releases/release-8.md) · [简体中文](releases/release-8_zh.md) |
+| Release 1 | `23d95ae–acdac94` | [`release-1`](https://github.com/caoyujia/MinivLLM_plus/tree/release-1) | 跨请求 Prefix Cache Block 复用与感知 Prefix 的 KV Cache 分配 | [简体中文](releases/release-1_zh.md) · [English](releases/release-1.md) |
+| Release 2 | `798b455` | [`release-2`](https://github.com/caoyujia/MinivLLM_plus/tree/release-2) | 上下文限制、KV Cache 容量与 Decode Block 分配边界 | [简体中文](releases/release-2_zh.md) · [English](releases/release-2.md) |
+| Release 3 | `686b547` | [`release-3`](https://github.com/caoyujia/MinivLLM_plus/tree/release-3) | Prefix Cache 命中后基于完整 KV Context 的 Prefill Attention | [简体中文](releases/release-3_zh.md) · [English](releases/release-3.md) |
+| Release 4 | `4d1760d` | [`release-4`](https://github.com/caoyujia/MinivLLM_plus/tree/release-4) | Qwen3 张量并行 Checkpoint 加载与严格验证 | [简体中文](releases/release-4_zh.md) · [English](releases/release-4.md) |
+| Release 5 | `ee950af` | [`release-5`](https://github.com/caoyujia/MinivLLM_plus/tree/release-5) | 多 GPU 协同、调度公平性、数值稳定性与 CUDA Graph 正确性 | [简体中文](releases/release-5_zh.md) · [English](releases/release-5.md) |
+| Release 6 | `dcff99f–f71bd44` | [`release-6`](https://github.com/caoyujia/MinivLLM_plus/tree/release-6) | Split-KV GQA Decode Kernel、分块 MMA、稳定归约与约 75× Kernel 级加速 | [简体中文](releases/release-6_zh.md) · [English](releases/release-6.md) |
+| Release 7 | `7d1b0f1–5608dc3` | [`release-7`](https://github.com/caoyujia/MinivLLM_plus/tree/release-7) | Qwen3-32B 集成、Large-scale Attention 与 TP 单次下载启动 | [简体中文](releases/release-7_zh.md) · [English](releases/release-7.md) |
+| **Release 8** | `1e73f71–10f61d4` | **[`release-8`](https://github.com/caoyujia/MinivLLM_plus/tree/release-8)** | **首个可以完整端到端运行的 Release，推荐从该版本开始进行推理测试。** 包含 Qwen3-32B 压力测试以及 BF16、KV Cache、TP 清理与 CUDA Graph 修复。 | [简体中文](releases/release-8_zh.md) · [English](releases/release-8_zh.md) |
 
-A custom implementation of vLLM inference engine with attention mechanism benchmarks, based on Nano-vLLM but with self-contained paged attention and flash attention implementation. 
+</div>
 
-Benchmarking on flash attention in prefilling time and paged attention in decoding time are provided.
+<!-- ... existing code ... -->
 
-**New to vLLM?** Check out [HowToApproachvLLM.md](HowToApproachvLLM.md) for a step-by-step implementation guide covering layers, models, paged attention, CUDA graphs, and scheduling.
+自定义实现的vLLM推理引擎，基于Nano-vLLM。添加了注意力机制的基准测试，以及Pageattention、FlashAttention的代码实现。
 
-## Quickstart
+提供了预填充阶段的FlashAttention以及解码阶段的Pageattention的基准测试。
+
+
+**第一次接触vLLM?** 阅读 [HowToApproachvLLM_zh.md](HowToApproachvLLM_zh.md) 从零开始实现vLLM！学习vLLM中layers、models、Pageattention、FlashAttention、CUDA graphs以及调度实现。
+
+## 快速开始
 
 ```bash
-# Install uv package manager
+# 安装 uv package manager
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Sync dependencies
+# 同步依赖
 uv sync
 
-# Run the main inference engine
+# 运行推理引擎
 uv run python main.py
 
-# Run prefilling benchmark
+# prefilling 基准测试
 uv run python tests/benchmarks/benchmark_attention_prefill.py
 
-# Run decoding benchmark
+# decoding 基准测试
 uv run python tests/benchmarks/benchmark_attention_decode.py --mode benchmark
 ```
 
-To run multi-GPU setting, simply change world_size to n > 1 in config in main.py
-
-## What Each Script Does
+## 每个脚本的作用
 
 ```bash
 uv run python main.py
 ```
+主推理引擎演示入口
 
-This is the main inference engine demo
+演示了使用自定义引擎实现的完整 LLM 推理流程：
+- 基于 Qwen3-0.6B，采用随机初始化
+- 创建60个聊天 prompt（2个基础 prompt 各重复30次）
+- 通过自定义 LLM 引擎使用批处理处理 prompt
+- 使用 Pageattention 和 KV cache 管理来提高推理效率
+- 每个 prompt 生成最多256个 tokens，采用温度采样
 
-Demonstrates the complete LLM inference pipeline using a custom engine implementation:
-- Create a small version of Qwen3 with random initialization
-- Creates 60 chat prompts (2 base prompts repeated 30 times each)
-- Processes them through the custom LLM engine with batch processing
-- Uses paged attention and KV cache management for efficient inference
-- Generates up to 256 tokens per prompt with temperature sampling
+展示了自定义vLLM实现如何处理带有内存高效注意力的批量文本生成。
 
-This showcases how the custom vLLM implementation handles batched text generation with memory-efficient attention.
 
 ```bash
 uv run python tests/benchmarks/benchmark_attention_prefill.py
 ```
 
-This is the pefilling phase comparison
+预填充阶段对比
 
-Compares three attention implementations during the **prefilling phase** (processing input prompts):
+比较了在**预填充阶段**（处理输入提示）期间的三种注意力实现：
 
-1. **PyTorch Standard (O(N²) memory)**: Traditional attention that materializes full attention matrix
-2. **Naive Triton (O(N²) memory)**: GPU kernel that also uses O(N²) memory, limited by shared memory constraints (≤128 tokens)
-3. **Flash Attention (O(N) memory)**: Memory-efficient online softmax algorithm that processes attention in blocks
+1. **PyTorch Standard（O(N²) memory）**：传统的注意力机制，会生成完整的注意力矩阵
+2. **Naive Triton（O(N²) memory）**：使用 GPU 内核的注意力机制，也使用 O(N²) 内存，受共享内存限制（≤128 tokens）
+3. **FlashAttention（O(N) memory）**：内存高效的在线 softmax 算法，通过块处理注意力
+
 
 ```bash
 uv run python tests/benchmarks/benchmark_attention_decode.py --mode benchmark
 ```
 
-This is the decoding phase comparison
+解码阶段对比
 
-Compares the production implementations during the **decoding phase** (generating output tokens one at a time):
+比较了在**解码阶段**（一次生成一个输出 token）使用的生产实现：
 
-1. **Original Paged Attention Decode**: The original single-stage Triton implementation
-2. **Large-scale Split-KV Decode**: The optimized two-stage GQA implementation used by Qwen3-32B
+1. **原始 Paged Attention Decode**：原始单阶段 Triton 实现
+2. **Large-scale Split-KV Decode**：Qwen3-32B 使用的两阶段 GQA 优化实现
 
-The driver also provides correctness and CUDA profiling modes. See the complete [test and benchmark catalog](tests/README.md).
+该 Driver 还提供正确性与 CUDA Profiling 模式。完整说明见[测试与 Benchmark 目录](tests/README.md)。
 
 
-## Project Structure
+## 项目结构
 
 ```
 myvllm/
 ├── src/
-│   └── myvllm/           # Core vLLM implementation
-│       ├── models/       # Model implementations
-│       ├── engine/       # LLM engine logic, including sequence definition for input prompts, block management for KV cache management for GPU, scheduler for iteration-based scheduling of sequences, runner for actual implementation of running prefilling and decoding, and engine for generation API interface
-│       ├── layers/       # Components for model/
-│       ├── utils/        # context
-│       └── sampling_parameters.py
-├── main.py              # Full inference demo
+│   └── myvllm/           # 核心vllm实现
+│       ├── models/       # 模型实现
+│       ├── engine/       # LLM引擎逻辑，包括输入提示的序列定义，KV Cache的块管理，基于迭代的序列调度器，预填充和解码器，以及用于生成API接口的引擎
+│       ├── layers/       # 模型组件
+│       ├── utils/        # 全局变量
+│       └── sampling_parameters.py 
+├── main.py              # 推理演示
 └── tests/
-    ├── test_*.py             # Unit and regression tests
-    ├── benchmarks/           # CUDA and end-to-end benchmarks
-    └── results/              # Committed benchmark results
+    ├── test_*.py             # 单元测试与回归测试
+    ├── benchmarks/           # CUDA 与端到端 Benchmark
+    └── results/              # 已提交的 Benchmark 结果
 ```
 
-## Requirements
+## 运行环境
 
 - Python ≥3.11, < 3.12
 - CUDA-capable GPU
-- Dependencies: `transformers`, `torch`, `xxhash` (managed by uv)
-
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Wenyueh/MinivLLM&type=date&legend=top-left)](https://www.star-history.com/?utm_source=chatgpt.com#Wenyueh/MinivLLM&type=date&legend=top-left)
+- 依赖: `transformers`, `torch`, (使用uv进行管理)
